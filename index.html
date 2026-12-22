@@ -7,7 +7,10 @@
   <meta property="og:title" content="Какое вы блюдо на ижевском новогоднем столе?">
   <meta property="og:description" content="Перепечка, чебурек, пельмешек или штоллен? Десять вопросов от блога «Где поесть в Ижевске».">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <meta property="og:image" content="https://foxy-lu.github.io/izhevsk-new-year-test/assets/pelmen.jpg">
+  <meta property="og:image" content="https://foxy-lu.github.io/izhevsk-new-year-test/assets/logo-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="Где поесть в Ижевске">
   <title>Какое вы блюдо на ижевском новогоднем столе? — Где поесть в Ижевске</title>
   <style>
     :root {
@@ -44,15 +47,18 @@
       cursor: pointer;
     }
     #answers button { text-align: left; }
-    #answers button[aria-pressed="true"] { border-color: var(--red); background: #fdf3e5; }
     .subscribe-links { display: flex; flex-wrap: wrap; gap: .7rem; }
     .subscribe-links .action { flex: 1 0 auto; }
-    button:hover, .action:hover { border-color: var(--red); }
+    @media (hover: hover) and (pointer: fine) {
+      .actions button:hover, .action:hover { border-color: var(--red); }
+      #answers button:hover { background: #fffaf2; }
+    }
+    #answers button[aria-pressed="true"] { border-color: var(--red); background: #fdf3e5; }
     .primary { background: var(--red); border-color: var(--red); color: #fff; }
     .action { display: block; text-align: center; text-decoration: none; }
     :focus-visible { outline: 3px solid #126343; outline-offset: 3px; }
     progress { display: block; width: 100%; accent-color: var(--red); }
-    #share-url { width: 100%; padding: .7rem; border: 1px solid var(--edge); border-radius: .5rem; font: inherit; color: inherit; background: #fff; }
+    #share-url { width: 100%; min-height: 8rem; padding: .7rem; border: 1px solid var(--edge); border-radius: .5rem; font: inherit; color: inherit; background: #fff; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -80,7 +86,7 @@
       <p>Отправьте тест в семейный чат. Посмотрим, кто ещё попадёт на ваш ижевский новогодний стол.</p>
       <div class="actions">
         <button type="button" id="share" class="primary">Поделиться результатом</button>
-        <input id="share-url" type="url" readonly hidden aria-label="Ссылка на ваш результат">
+        <textarea id="share-url" readonly hidden aria-label="Текст результата и ссылка на тест"></textarea>
         <button type="button" id="restart">Пройти ещё раз</button>
       </div>
       <p id="share-status" role="status"></p>
@@ -164,6 +170,7 @@
           ["perepechka", "Отлично, возьму большой термос на всех."],
           ["cheburek", "А где потом будем ужинать?"],
           ["pelmen", "Сейчас узнаю, когда там меньше народа."],
+          ["pelmen", "А может, лучше в кино? Там тепло и можно посидеть."],
         ],
       },
       { // 9
@@ -242,12 +249,6 @@
       }));
     }
 
-    function updateAddress(url) {
-      if (location.origin === publicRoot.origin) {
-        history.replaceState(null, '', url);
-      }
-    }
-
     function start() {
       choices = [];
       currentIndex = 0;
@@ -256,7 +257,6 @@
       status.textContent = '';
       shareField.value = '';
       shareField.hidden = true;
-      updateAddress(publicRoot);
       intro.hidden = true;
       result.hidden = true;
       quiz.hidden = false;
@@ -279,13 +279,13 @@
       document.querySelector('#step').textContent = `Вопрос ${currentIndex + 1} из ${questions.length}`;
       document.querySelector('#progress').value = currentIndex;
       setRichText(question, current.text);
-      answers.replaceChildren(...current.answers.map(([type, label]) => {
+      answers.replaceChildren(...current.answers.map(([, label], answerIndex) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.setAttribute('aria-pressed', String(choices[currentIndex] === type));
+        button.setAttribute('aria-pressed', String(choices[currentIndex] === answerIndex));
         setRichText(button, label);
         button.addEventListener('click', () => {
-          choices[currentIndex] = type;
+          choices[currentIndex] = answerIndex;
           currentIndex++;
           if (currentIndex === questions.length) {
             showResult();
@@ -300,10 +300,11 @@
 
     function showResult() {
       const scores = Object.fromEntries(Object.keys(results).map(type => [type, 0]));
-      for (const type of choices) scores[type]++;
+      const chosenTypes = choices.map((answerIndex, index) => questions[index].answers[answerIndex][0]);
+      for (const type of chosenTypes) scores[type]++;
       const highest = Math.max(...Object.values(scores));
       // При равном счёте берём последний ответ среди набравших максимум.
-      const type = choices.slice().reverse().find(choice => scores[choice] === highest);
+      const type = chosenTypes.slice().reverse().find(choice => scores[choice] === highest);
       outcome = results[type];
       quiz.hidden = true;
       result.hidden = false;
@@ -321,15 +322,19 @@
       setRichText(title, outcome.title);
       setRichText(document.querySelector('#result-text'), outcome.text);
       setRichText(document.querySelector('#result-place'), outcome.place);
-      shareField.value = new URL(`results/${type}.html`, publicRoot).href;
-      updateAddress(shareField.value);
+      shareField.value = shareText() + `\n${publicRoot.href}`;
       title.focus();
     }
 
-    async function copyLink() {
+    function shareText() {
+      const title = plain(outcome.title).replace('Вы — ', 'Я — ');
+      return `${title}!\n\n${plain(outcome.text)}\n${plain(outcome.place)}\n\nА кто вы? Пройдите тест блога «Где поесть в Ижевске».`;
+    }
+
+    async function copyShareText() {
       try {
         await navigator.clipboard.writeText(shareField.value);
-        status.textContent = 'Ссылка скопирована. Теперь можно отправить её в чат.';
+        status.textContent = 'Текст и ссылка скопированы. Теперь можно отправить их в чат.';
       } catch {
         shareField.hidden = false;
         shareField.focus();
@@ -340,14 +345,14 @@
           copied = document.execCommand('copy');
         } catch {}
         shareField.hidden = copied;
-        status.textContent = copied ? 'Ссылка скопирована.' : 'Скопируйте выделенную ссылку.';
+        status.textContent = copied ? 'Текст и ссылка скопированы.' : 'Скопируйте выделенный текст.';
       }
     }
 
     async function shareResult() {
       const title = plain(outcome.title).replace('Вы — ', 'Я — ');
       if (navigator.share) {
-        const link = { title, text: `${title}! А кто вы?`, url: shareField.value };
+        const link = { title, text: shareText(), url: publicRoot.href };
         if (shareImage && navigator.canShare?.({ files: [shareImage] })) {
           try {
             await navigator.share({ title, text: `${link.text}\n${link.url}`, files: [shareImage] });
@@ -363,7 +368,7 @@
           if (error.name === 'AbortError') return;
         }
       }
-      await copyLink();
+      await copyShareText();
     }
 
     document.querySelector('#start').addEventListener('click', start);
