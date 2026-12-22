@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Одиннадцать вопросов от блога Юлии Мамченко «Где поесть в Ижевске». Узнайте, какое вы блюдо на новогоднем столе.">
+  <meta name="description" content="Десять вопросов от блога Юлии Мамченко «Где поесть в Ижевске». Узнайте, какое вы блюдо на новогоднем столе.">
   <meta property="og:title" content="Какое вы блюдо на ижевском новогоднем столе?">
-  <meta property="og:description" content="Перепечка, чебурек, пельмешек или штоллен? Одиннадцать вопросов от блога «Где поесть в Ижевске».">
+  <meta property="og:description" content="Перепечка, чебурек, пельмешек или штоллен? Десять вопросов от блога «Где поесть в Ижевске».">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta property="og:image" content="https://foxy-lu.github.io/izhevsk-new-year-test/assets/pelmen.jpg">
   <title>Какое вы блюдо на ижевском новогоднем столе? — Где поесть в Ижевске</title>
   <style>
     :root {
@@ -27,7 +29,7 @@
     h1 { font-size: clamp(2.2rem, 8vw, 4rem); letter-spacing: -.035em; }
     h2 { font-size: clamp(1.7rem, 6vw, 2.65rem); }
     p { line-height: 1.55; }
-    .emoji { font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1.2; }
+    .character { display: block; width: min(100%, 12rem); aspect-ratio: 1; object-fit: cover; border-radius: 1rem; margin: 0 auto 1.25rem; }
     .muted { color: #6e433b; }
     .actions, #answers { display: grid; gap: .7rem; margin: 1.5rem 0 .25rem; }
     button, .action {
@@ -49,7 +51,7 @@
     .action { display: block; text-align: center; text-decoration: none; }
     :focus-visible { outline: 3px solid #126343; outline-offset: 3px; }
     progress { display: block; width: 100%; accent-color: var(--red); }
-    textarea { width: 100%; min-height: 6rem; padding: .6rem; font: inherit; }
+    #share-url { width: 100%; padding: .7rem; border: 1px solid var(--edge); border-radius: .5rem; font: inherit; color: inherit; background: #fff; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -57,29 +59,30 @@
   <main>
     <header><a href="https://vk.ru/izhevsk_est">Где поесть в Ижевске · блог Юлии Мамченко</a></header>
     <section id="intro" class="card">
-      <div class="emoji" aria-hidden="true">🥟</div>
+      <img class="character" src="assets/pelmen.jpg" alt="Улыбающийся пельмешек" width="192" height="192">
       <h1>Какое вы блюдо на ижевском новогоднем столе?</h1>
-      <p>Встречаемся у ёлки на ЦП, спорим, откуда лучший вид на Ижевское море, и решаем, что принести к столу. Одиннадцать вопросов, чтобы узнать, кто вы — перепечка, чебурек, пельмешек или штоллен.</p>
+      <p>Встречаемся у ёлки на Центральной площади, спорим, откуда лучший вид на Ижевское море, и решаем, что принести к столу. Десять вопросов, чтобы узнать, кто вы — перепечка, чебурек, пельмешек или штоллен.</p>
       <div class="actions"><button class="primary" id="start" type="button">Пройти тест</button></div>
     </section>
     <section id="quiz" class="card" hidden>
       <p id="step" class="muted"></p>
-      <progress id="progress" max="11" value="0" aria-label="Прогресс теста"></progress>
+      <progress id="progress" max="10" value="0" aria-label="Прогресс теста"></progress>
       <h2 id="question" tabindex="-1"></h2>
       <div id="answers"></div>
     </section>
     <section id="result" class="card" hidden>
-      <div id="result-emoji" class="emoji" aria-hidden="true"></div>
+      <img id="result-image" class="character" alt="" width="192" height="192">
       <h2 id="result-title" tabindex="-1"></h2>
       <p id="result-text"></p>
       <p id="result-place" class="muted"></p>
       <p>Отправьте тест в семейный чат. Посмотрим, кто ещё попадёт на ваш ижевский новогодний стол.</p>
       <div class="actions">
         <button type="button" id="share" class="primary">Поделиться результатом</button>
+        <button type="button" id="copy-link">Скопировать ссылку</button>
+        <input id="share-url" type="url" readonly aria-label="Ссылка на ваш результат">
         <button type="button" id="restart">Пройти ещё раз</button>
       </div>
       <p id="share-status" role="status"></p>
-      <textarea id="share-copy" readonly hidden aria-label="Текст для отправки"></textarea>
       <p><strong>Подпишитесь на «Где поесть в Ижевске», чтобы знать, куда сходить на выходных, что вкусного попробовать и где поесть выгодно.</strong></p>
       <div class="subscribe-links">
         <a class="action" href="https://vk.ru/izhevsk_est">ВКонтакте</a>
@@ -91,134 +94,121 @@
   <script>
     const questions = [
       { // 1
-        text: 'Какую суперспособность вы бы попросили у Деда Мороза?',
+        text: "Какую суперспособность вы бы попросили у Деда Мороза?",
         answers: [
-          ['cheburek', 'Чтобы в любом ресторане для меня всегда находился свободный столик.'],
-          ['perepechka', 'Чтобы вся семья могла собраться в один день.'],
-          ['pelmen', 'Чтобы после готовки кухня сама становилась чистой.'],
-          ['shtollen', 'Чтобы каникулы длились ещё неделю.'],
+          ["cheburek", "Чтобы в любом ресторане для меня всегда находился свободный столик."],
+          ["perepechka", "Чтобы вся семья могла собраться в один день."],
+          ["pelmen", "Чтобы после готовки кухня сама становилась чистой."],
+          ["shtollen", "Чтобы каникулы длились ещё неделю."],
         ],
       },
       { // 2
-        text: 'Какой новогодний подарок вас больше всего обрадует?',
+        text: "Какой новогодний подарок вас больше всего обрадует?",
         answers: [
-          ['pelmen', 'Что-нибудь полезное, о чём я давно мечтаю.'],
-          ['cheburek', 'Сертификат в ресторан, где я ещё не был.'],
-          ['perepechka', 'Что-нибудь сделанное своими руками.'],
-          ['shtollen', 'Красивая коробка с чем-нибудь вкусным внутри.'],
+          ["pelmen", "Что-нибудь полезное, о чём я давно мечтаю."],
+          ["cheburek", "Сертификат в ресторан, где я ещё не был."],
+          ["perepechka", "Что-нибудь сделанное своими руками."],
+          ["shtollen", "Красивая коробка с чем-нибудь вкусным внутри."],
         ],
       },
       { // 3
-        text: 'Вспомнили, что обещали принести что-нибудь к столу. Вы сейчас на ЦП. Ваш план?',
+        text: "Вспомнили, что обещали принести что-нибудь к столу. Вы сейчас на Центральной площади. Ваш план?",
         answers: [
-          ['shtollen', 'Принесу пачку того самого кофе. Кофе никогда не бывает лишним.'],
-          ['cheburek', 'Чебуреки! Один возьму с запасом, чебуреков мало не бывает.'],
-          ['perepechka', 'Закажу коробку перепечей и назову начинки только после первого укуса.'],
-          ['pelmen', 'Возьму пельмени на первое января. Вот тогда мне все и скажут спасибо.'],
+          ["shtollen", "Принесу пачку того самого кофе. Кофе никогда не бывает лишним."],
+          ["cheburek", "Чебуреки! Один возьму с запасом, чебуреков мало не бывает."],
+          ["perepechka", "Закажу коробку перепечей и назову начинки только после первого укуса."],
+          ["pelmen", "Возьму пельмени на первое января. Вот тогда мне все и скажут спасибо."],
         ],
       },
       { // 4
-        text: '31 декабря, 23:55. Чем вы заняты?',
+        text: "31 декабря, 23:55. Чем вы заняты?",
         answers: [
-          ['perepechka', 'Усаживаю всех за стол, пока опять кто-нибудь не ушёл на кухню.'],
-          ['cheburek', 'Уже пробую горячее.'],
-          ['pelmen', 'Проверяю, что шампанское открыто и у всех есть бокалы.'],
-          ['shtollen', 'Выключаю верхний свет, оставляю гирлянды и свечи.'],
+          ["perepechka", "Усаживаю всех за стол, пока опять кто-нибудь не ушёл на кухню."],
+          ["cheburek", "Уже пробую горячее."],
+          ["pelmen", "Проверяю, что шампанское открыто и у всех есть бокалы."],
+          ["shtollen", "Выключаю верхний свет, оставляю гирлянды и свечи."],
         ],
       },
       { // 5
-        text: 'На новогоднем столе остался последний кусочек вкусного. Ваши действия?',
+        text: "На новогоднем столе остался последний кусочек вкусного. Ваши действия?",
         answers: [
-          ['perepechka', 'Предложу остальным.'],
-          ['pelmen', 'Разделю поровну между желающими.'],
-          ['cheburek', 'Кто успел, тот и съел.'],
-          ['shtollen', 'Приберегу себе к утреннему кофе.'],
+          ["perepechka", "Предложу остальным."],
+          ["pelmen", "Разделю поровну между желающими."],
+          ["cheburek", "Кто успел, тот и съел."],
+          ["shtollen", "Приберегу себе к утреннему кофе."],
         ],
       },
       { // 6
-        text: 'Первое января. В чате предлагают выйти из дома. Вы согласны при каком условии?',
+        text: "Первое января. В чате предлагают выйти из дома. Вы согласны при каком условии?",
         answers: [
-          ['pelmen', 'Пусть приходят ко мне. У меня ещё со вчера полная морозилка, мне и дома хорошо.'],
-          ['perepechka', 'Берём вчерашние салаты и идём к своим. Кто-нибудь точно поставит чайник.'],
-          ['shtollen', 'Пойдём на каток. И да, у меня есть термос, делиться буду.'],
-          ['cheburek', 'Фраза «просто погуляем» включает остановку на поесть. Зафиксируйте в чате.'],
+          ["pelmen", "Пусть приходят ко мне. У меня ещё со вчера полная морозилка, мне и дома хорошо."],
+          ["perepechka", "Берём вчерашние салаты и идём к своим. Кто-нибудь точно поставит чайник."],
+          ["shtollen", "Пойдём на каток. И да, у меня есть термос, делиться буду."],
+          ["cheburek", "Пойду, если по дороге зайдём куда-нибудь поесть."],
         ],
       },
       { // 7
-        text: 'К вам на каникулы приехали друзья. «Что у вас тут особенного?»',
+        text: "К вам на каникулы приехали друзья. «Что у вас тут особенного?»",
         answers: [
-          ['perepechka', 'Сначала покажу, что такое перепечи, за едой расскажу про табани.'],
-          ['pelmen', 'Отведу на День пельменя. Пусть выберут одну начинку. Ха-ха, одну.'],
-          ['cheburek', 'Покажу Ижевское море. А потом предложу съездить в Ялту и подожду реакции.'],
-          ['shtollen', 'Покажу огни с набережной. Потом в тепло, за сладеньким в любимую кондитерскую.'],
+          ["perepechka", "Сначала покажу, что такое перепечи, за едой расскажу про табани."],
+          ["pelmen", "Отведу на День пельменя. Пусть выберут одну начинку. Ха-ха, одну."],
+          ["cheburek", "Покажу Ижевское море. А потом предложу съездить в ***Ялту*** и подожду реакции."],
+          ["shtollen", "Покажу огни с набережной. Потом в тепло, за сладеньким в любимую кондитерскую."],
         ],
       },
       { // 8
-        text: 'Друзья зовут на каток. Ваша реакция?',
+        text: "Друзья зовут на каток. Ваша реакция?",
         answers: [
-          ['shtollen', 'Только вечером, когда включат огоньки!'],
-          ['perepechka', 'Отлично, возьму большой термос на всех.'],
-          ['cheburek', 'А где потом будем ужинать?'],
-          ['pelmen', 'Сейчас узнаю, когда там меньше народа.'],
+          ["shtollen", "Только вечером, когда включат огоньки!"],
+          ["perepechka", "Отлично, возьму большой термос на всех."],
+          ["cheburek", "А где потом будем ужинать?"],
+          ["pelmen", "Сейчас узнаю, когда там меньше народа."],
         ],
       },
       { // 9
-        text: 'Вам принесли меню на 12 страниц. Что будете делать?',
+        text: "Вы выиграли свободный день без детей, работы и домашних дел. Как его проведёте?",
         answers: [
-          ['cheburek', 'Выберу то, чего ещё никогда не пробовал.'],
-          ['pelmen', 'Быстро найду своё любимое блюдо.'],
-          ['shtollen', 'Начну читать с десертов.'],
-          ['perepechka', 'Предложу заказать несколько блюд на всех.'],
+          ["pelmen", "Буду спать, сколько хочу."],
+          ["shtollen", "Долгий завтрак и прогулка в парке Кирова."],
+          ["perepechka", "Наконец-то встречусь с друзьями."],
+          ["cheburek", "Устрою гастрономическое путешествие по Ижевску."],
         ],
       },
       { // 10
-        text: 'Вы выиграли свободный день без детей, работы и домашних дел. Как его проведёте?',
+        text: "Какое фото будет у вас в телефоне после новогодних каникул?",
         answers: [
-          ['pelmen', 'Буду спать, сколько хочу.'],
-          ['shtollen', 'Долгий завтрак и прогулка в парке Кирова.'],
-          ['perepechka', 'Наконец-то встречусь с друзьями.'],
-          ['cheburek', 'Устрою гастрономическое путешествие по Ижевску.'],
-        ],
-      },
-      { // 11
-        text: 'Какое фото будет у вас в телефоне после новогодних каникул?',
-        answers: [
-          ['shtollen', 'Заснеженный Ижевск, гирлянды и чашка кофе.'],
-          ['cheburek', 'Половина галереи — еда.'],
-          ['perepechka', 'Все родные за одним столом.'],
-          ['pelmen', 'Скриншоты рецептов, которые обязательно когда-нибудь приготовлю.'],
+          ["shtollen", "Заснеженный Ижевск, гирлянды и чашка кофе."],
+          ["cheburek", "Половина галереи — еда."],
+          ["perepechka", "Все родные за одним столом."],
+          ["pelmen", "Скриншоты рецептов, которые обязательно когда-нибудь приготовлю."],
         ],
       },
     ];
 
     const results = {
       perepechka: {
-        emoji: '🥧',
-        title: 'Вы — перепечка',
-        text: 'Пока все спорят, где в Ижевске самые симпатичные украшения, вы уже несёте коробку горячего. Через десять минут гости из другого города учатся говорить «перепечи», а ваши спрашивают, почему вы взяли так мало.',
-        place: 'Где искать себя: в «Перепечкине» или Бобровой долине.',
-        quote: 'Несу коробку горячего к ёлке на ЦП. Про начинки узнаете на месте.',
+        title: "Вы — перепечка",
+        text: "Пока все спорят, где в Ижевске самые симпатичные украшения, вы уже несёте коробку горячего. Через десять минут гости из другого города учатся говорить «перепечи», а ваши спрашивают, почему вы взяли так мало.",
+        place: "Где искать себя: в ***Перепечкине*** или ***Бобровой долине***.",
+        quote: "Несу коробку горячего к ёлке на Центральной площади. Про начинки узнаете на месте.",
       },
       cheburek: {
-        emoji: '🌙',
-        title: 'Вы — чебурек из Ялты',
-        text: 'Умеете превратить «давайте на часок на каток» в ужин на всю компанию. Первыми замечаете, что все замёрзли, и знаете, какую Ялту в этом случае набрать в навигаторе.',
-        place: 'Где искать себя: в ижевской «Ялте» или "Молодости" на Молодежной.',
-        quote: 'Между Ижевским морем и Ялтой у меня один пункт плана — поесть.',
+        title: "Вы — чебурек из ***Ялты***",
+        text: "Умеете превратить «давайте на часок на каток» в ужин на всю компанию. Первыми замечаете, что все замёрзли, и знаете, какую ***Ялту*** в этом случае набрать в навигаторе.",
+        place: "Где искать себя: в ижевской ***Ялте*** или ***Молодости*** на Молодежной.",
+        quote: "Между Ижевским морем и ***Ялтой*** у меня один пункт плана — поесть.",
       },
       pelmen: {
-        emoji: '🥟',
-        title: 'Вы — ижевский пельмешек',
-        text: 'Пока остальные обсуждают меню на 31-е, у вас уже припасён обед на 1 января. А потом вы соберёте компанию на День пельменя и скажете: «Возьмем порцию на двоих». Через час с вашей тарелки едят все.',
-        place: 'Где искать себя: в «Горячем пельмене» или на Дне пельменя.',
-        quote: 'Иду на День пельменя пробовать новые вкусы. Присоединяйся. Погреться зайдем в Горячий пельмень.',
+        title: "Вы — ижевский пельмешек",
+        text: "Пока остальные обсуждают меню на 31-е, у вас уже припасён обед на 1 января. А потом вы соберёте компанию на День пельменя и скажете: «Возьмем порцию на двоих». Через час с вашей тарелки едят все.",
+        place: "Где искать себя: в ***Горячем пельмене*** или на Дне пельменя.",
+        quote: "Иду на День пельменя пробовать новые вкусы. Присоединяйся. Погреться зайдем в ***Горячий пельмень***.",
       },
       shtollen: {
-        emoji: '🍰',
-        title: 'Вы — штоллен из ЦЕХа',
-        text: 'Вас спрашивают «где вы?», а вы присылаете заснеженный пруд вместо геолокации. У вас чай в термосе и десерт, который хотелось съесть самому. Но все уже пришли, так что придётся делиться.',
-        place: 'Где искать себя: в ижевском ЦЕХе, где в декабре подают дрезденский штоллен, или в Белотурке.',
-        quote: 'Я у пруда, у меня термос и десерт. Точку скину, когда руки отогреются.',
+        title: "Вы — штоллен из ***ЦЕХа***",
+        text: "Вас спрашивают «где вы?», а вы присылаете заснеженный пруд вместо геолокации. У вас чай в термосе и десерт, который хотелось съесть самому. Но все уже пришли, так что придётся делиться.",
+        place: "Где искать себя: в ижевском ***ЦЕХе***, где в декабре подают дрезденский штоллен, или в ***Белотурке***.",
+        quote: "Я у пруда, у меня термос и десерт. Точку скину, когда руки отогреются.",
       },
     };
 
@@ -228,15 +218,39 @@
     const question = document.querySelector('#question');
     const answers = document.querySelector('#answers');
     const status = document.querySelector('#share-status');
-    const copyField = document.querySelector('#share-copy');
+    const shareField = document.querySelector('#share-url');
+    const localRoot = new URL('./', location.href);
+    const publicRoot = new URL('https://foxy-lu.github.io/izhevsk-new-year-test/');
     let choices = [];
     let outcome;
+
+    function plain(text) {
+      return text.replaceAll('***', '');
+    }
+
+    function setRichText(element, text) {
+      element.replaceChildren(...text.split(/(\*\*\*[^*]+\*\*\*)/g).map(part => {
+        if (!part.startsWith('***')) return part;
+        const strong = document.createElement('strong');
+        const italic = document.createElement('em');
+        italic.textContent = plain(part);
+        strong.append(italic);
+        return strong;
+      }));
+    }
+
+    function updateAddress(url) {
+      if (location.origin === publicRoot.origin) {
+        history.replaceState(null, '', url);
+      }
+    }
 
     function start() {
       choices = [];
       outcome = undefined;
       status.textContent = '';
-      copyField.hidden = true;
+      shareField.value = '';
+      updateAddress(publicRoot);
       intro.hidden = true;
       result.hidden = true;
       quiz.hidden = false;
@@ -247,11 +261,11 @@
       const current = questions[choices.length];
       document.querySelector('#step').textContent = `Вопрос ${choices.length + 1} из ${questions.length}`;
       document.querySelector('#progress').value = choices.length;
-      question.textContent = current.text;
+      setRichText(question, current.text);
       answers.replaceChildren(...current.answers.map(([type, label]) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = label;
+        setRichText(button, label);
         button.addEventListener('click', () => {
           choices.push(type);
           if (choices.length === questions.length) {
@@ -274,42 +288,51 @@
       outcome = results[type];
       quiz.hidden = true;
       result.hidden = false;
-      document.querySelector('#result-emoji').textContent = outcome.emoji;
+      const resultImage = document.querySelector('#result-image');
+      resultImage.src = new URL(`assets/${type}.jpg`, localRoot);
+      resultImage.alt = plain(outcome.title.replace('Вы — ', ''));
       const title = document.querySelector('#result-title');
-      title.textContent = outcome.title;
-      document.querySelector('#result-text').textContent = outcome.text;
-      document.querySelector('#result-place').textContent = outcome.place;
+      setRichText(title, outcome.title);
+      setRichText(document.querySelector('#result-text'), outcome.text);
+      setRichText(document.querySelector('#result-place'), outcome.place);
+      shareField.value = new URL(`results/${type}.html`, publicRoot).href;
+      updateAddress(shareField.value);
       title.focus();
     }
 
-    async function shareResult() {
-      const name = outcome.title.replace('Вы — ', '');
-      const text = `${outcome.emoji} Мой результат — ${name}! ${outcome.quote} А кто вы на ижевском новогоднем столе? Тест блога «Где поесть в Ижевске».`;
-      const isPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        || location.hostname.endsWith('.vscode-cdn.net');
-      const publicUrl = /^https?:$/.test(location.protocol) && !isPreview
-        ? location.origin + location.pathname
-        : '';
-      const shareText = [text, publicUrl || 'https://vk.ru/izhevsk_est'].join('\n');
+    async function copyLink() {
       try {
-        if (publicUrl && navigator.share) {
-          await navigator.share({ title: document.title, text, url: publicUrl });
-          return;
-        }
-        await navigator.clipboard.writeText(shareText);
-        status.textContent = 'Скопировано. Теперь можно отправить в чат.';
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-        copyField.value = shareText;
-        copyField.hidden = false;
-        copyField.select();
-        status.textContent = 'Скопируйте этот текст, чтобы отправить в чат.';
+        await navigator.clipboard.writeText(shareField.value);
+        status.textContent = 'Ссылка скопирована. Теперь можно отправить её в чат.';
+      } catch {
+        shareField.focus();
+        shareField.select();
+        shareField.setSelectionRange(0, shareField.value.length);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {}
+        status.textContent = copied ? 'Ссылка скопирована.' : 'Скопируйте выделенную ссылку.';
       }
+    }
+
+    async function shareResult() {
+      const title = plain(outcome.title).replace('Вы — ', 'Я — ');
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text: `${title}! А кто вы?`, url: shareField.value });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      await copyLink();
     }
 
     document.querySelector('#start').addEventListener('click', start);
     document.querySelector('#restart').addEventListener('click', start);
     document.querySelector('#share').addEventListener('click', shareResult);
+    document.querySelector('#copy-link').addEventListener('click', copyLink);
   </script>
 </body>
 </html>
