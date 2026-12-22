@@ -11,6 +11,10 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="Где поесть в Ижевске">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://foxy-lu.github.io/izhevsk-new-year-test/">
+  <meta property="og:image:alt" content="Логотип блога Где поесть в Ижевске">
+  <link rel="canonical" href="https://foxy-lu.github.io/izhevsk-new-year-test/">
   <title>Какое вы блюдо на ижевском новогоднем столе? — Где поесть в Ижевске</title>
   <style>
     :root {
@@ -231,11 +235,12 @@
     const isMobile = Boolean(navigator.userAgentData?.mobile)
       || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const localRoot = new URL('./', location.href);
+    const localRoot = new URL('./', document.baseURI);
     const publicRoot = new URL('https://foxy-lu.github.io/izhevsk-new-year-test/');
     let choices = [];
     let currentIndex = 0;
     let shareImage;
+    let resultLink;
     let outcome;
 
     function plain(text) {
@@ -257,6 +262,7 @@
       choices = [];
       currentIndex = 0;
       shareImage = undefined;
+      resultLink = undefined;
       outcome = undefined;
       status.textContent = '';
       shareField.value = '';
@@ -310,6 +316,7 @@
       // При равном счёте берём последний ответ среди набравших максимум.
       const type = chosenTypes.slice().reverse().find(choice => scores[choice] === highest);
       outcome = results[type];
+      resultLink = new URL(`share/${type}.html`, publicRoot).href;
       quiz.hidden = true;
       result.hidden = false;
       const resultImage = document.querySelector('#result-image');
@@ -336,7 +343,7 @@
     }
 
     async function copyShareText(onlyLink = false) {
-      shareField.value = onlyLink ? publicRoot.href : shareText() + `\n${publicRoot.href}`;
+      shareField.value = onlyLink ? resultLink : shareText() + `\n${publicRoot.href}`;
       const message = onlyLink ? 'Ссылка скопирована.' : 'Текст и ссылка скопированы.';
       try {
         await navigator.clipboard.writeText(shareField.value);
