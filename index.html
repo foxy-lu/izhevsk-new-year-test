@@ -227,6 +227,10 @@
     const answers = document.querySelector('#answers');
     const status = document.querySelector('#share-status');
     const shareField = document.querySelector('#share-url');
+    const shareButton = document.querySelector('#share');
+    const isMobile = Boolean(navigator.userAgentData?.mobile)
+      || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const localRoot = new URL('./', location.href);
     const publicRoot = new URL('https://foxy-lu.github.io/izhevsk-new-year-test/');
     let choices = [];
@@ -331,10 +335,13 @@
       return `${title}!\n\n${plain(outcome.text)}\n${plain(outcome.place)}\n\nА кто вы? Пройдите тест блога «Где поесть в Ижевске».`;
     }
 
-    async function copyShareText() {
+    async function copyShareText(onlyLink = false) {
+      shareField.value = onlyLink ? publicRoot.href : shareText() + `\n${publicRoot.href}`;
+      const message = onlyLink ? 'Ссылка скопирована.' : 'Текст и ссылка скопированы.';
       try {
         await navigator.clipboard.writeText(shareField.value);
-        status.textContent = 'Текст и ссылка скопированы. Теперь можно отправить их в чат.';
+        shareField.hidden = true;
+        status.textContent = message;
       } catch {
         shareField.hidden = false;
         shareField.focus();
@@ -345,7 +352,7 @@
           copied = document.execCommand('copy');
         } catch {}
         shareField.hidden = copied;
-        status.textContent = copied ? 'Текст и ссылка скопированы.' : 'Скопируйте выделенный текст.';
+        status.textContent = copied ? message : onlyLink ? 'Скопируйте выделенную ссылку.' : 'Скопируйте выделенный текст.';
       }
     }
 
@@ -373,7 +380,8 @@
 
     document.querySelector('#start').addEventListener('click', start);
     document.querySelector('#restart').addEventListener('click', start);
-    document.querySelector('#share').addEventListener('click', shareResult);
+    shareButton.textContent = isMobile ? 'Поделиться результатом' : 'Скопировать ссылку';
+    shareButton.addEventListener('click', isMobile ? shareResult : () => copyShareText(true));
     document.querySelector('#back').addEventListener('click', back);
   </script>
 </body>
